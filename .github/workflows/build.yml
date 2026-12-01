@@ -1,0 +1,52 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Build mod and helper
+        run: ./gradlew.bat build --no-daemon
+
+      - name: Checksums
+        shell: pwsh
+        run: |
+          Get-FileHash build/libs/*.jar, build/dist/SyncedLyricsHelper.exe -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
+            Tee-Object build/dist/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synced-lyrics
+          path: |
+            build/libs/*.jar
+            build/dist/SyncedLyricsHelper.exe
+            build/dist/SHA256SUMS.txt
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/libs/*.jar
+            build/dist/SyncedLyricsHelper.exe
+            build/dist/SHA256SUMS.txt
+          body: |
+            Built automatically by GitHub Actions from this tag's source. The jar on Modrinth is this exact file.
+            The helper exe inside the jar is compiled from helper/MediaHelper.cs by helper/build.cmd during the build.

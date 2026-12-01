@@ -13,11 +13,12 @@ A step-by-step checklist for the first release. Do these in order.
 - [x] **Links in `fabric.mod.json`.** Source, issues and the Modrinth page are filled in. If you pick a different Modrinth URL than `synced-lyrics`, change `homepage`.
 - [x] **Icon.** Done. The mod uses `src/main/resources/assets/syncedlyrics/icon.png`. Upload `modrinth-icon.png` (512x512) from the project folder as the Modrinth project icon.
 - [x] **License.** MIT, matching the LICENSE file on GitHub.
-- [ ] **Build a clean release:**
+- [ ] **Release build (made by GitHub, not your PC).** Modrinth asks for the bundled exe to be built by public automation, so the jar you upload must come from GitHub Actions (`.github/workflows/build.yml`). To make a release:
   ```
-  gradlew clean build
+  git tag v1.0.0
+  git push origin v1.0.0
   ```
-  The file to upload is `build/libs/synced-lyrics-1.0.0.jar`. Upload only the jar. The exe is already inside it, so don't upload `SyncedLyricsHelper.exe` separately.
+  A few minutes later the GitHub release page (Releases > v1.0.0) has the jar, the exe and `SHA256SUMS.txt`. Download that jar and upload it to Modrinth. Don't upload a jar built locally.
 - [ ] **Test on a fresh instance.** Use a new Modrinth App profile with only Fabric API, Cloth Config, Mod Menu and the jar. Check that:
   - lyrics show for Spotify and for Apple Music
   - `K`, `[` and `]` work
@@ -136,10 +137,9 @@ Add the dependencies by searching each project on Modrinth, so the Modrinth App 
 
 - Post the link and a short clip wherever you like.
 - For every update:
-  1. Bump `mod_version` in `gradle.properties`.
-  2. Run `gradlew clean build`.
-  3. Upload the new jar as a new version with a changelog.
-  4. Tag the release on GitHub.
+  1. Bump `mod_version` in `gradle.properties`, then commit and push.
+  2. Tag it, for example `git tag v1.0.1` then `git push origin v1.0.1`.
+  3. Download the jar from that GitHub release and upload it to Modrinth with a changelog.
 - When a new Minecraft version comes out, update `minecraft_version`, `fabric_api_version` and `cloth_version` in `gradle.properties`, plus the `minecraft` range in `fabric.mod.json`. Rebuild, test, and upload as a new version.
 
 ## Things to know
