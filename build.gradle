@@ -1,0 +1,81 @@
+plugins {
+	id 'fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	maven { url = 'https://maven.shedaniel.me/' }
+	maven { url = 'https://maven.terraformersmc.com/releases/' }
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'syncedlyrics-gametest'
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+		clearRunDirectory = true
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	modApi("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_version}") {
+		exclude group: 'net.fabricmc.fabric-api'
+	}
+	modImplementation "com.terraformersmc:modmenu:${project.modmenu_version}"
+}
+
+def helperExe = file('helper/bin/SyncedLyricsHelper.exe')
+
+tasks.register('buildHelper', Exec) {
+	onlyIf { System.getProperty('os.name').toLowerCase().contains('windows') }
+	inputs.file 'helper/MediaHelper.cs'
+	inputs.file 'helper/build.cmd'
+	outputs.file helperExe
+	commandLine 'cmd', '/c', file('helper/build.cmd').absolutePath
+}
+
+processResources {
+	dependsOn 'buildHelper'
+	inputs.property 'version', project.version
+	filesMatching('fabric.mod.json') {
+		expand 'version': project.version
+	}
+	from(helperExe) {
+		into 'helper'
+	}
+	doFirst {
+		if (!helperExe.exists())
+			throw new GradleException('helper/bin/SyncedLyricsHelper.exe is missing. Build on Windows or run helper/build.cmd first.')
+	}
+}
+
+tasks.register('dist', Copy) {
+	dependsOn 'remapJar', 'buildHelper'
+	from remapJar.archiveFile
+	from helperExe
+	into layout.buildDirectory.dir('dist')
+}
+
+build.dependsOn 'dist'
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}

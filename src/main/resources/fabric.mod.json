@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "syncedlyrics",
+  "version": "${version}",
+  "name": "Synced Lyrics",
+  "description": "Shows synced lyrics for whatever is playing on Windows as animated text in the world.",
+  "authors": ["rytentodev"],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/synced-lyrics",
+    "sources": "https://github.com/rytentodev/Synced-Lyrics",
+    "issues": "https://github.com/rytentodev/Synced-Lyrics/issues"
+  },
+  "license": "MIT",
+  "icon": "assets/syncedlyrics/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.syncedlyrics.SyncedLyrics"],
+    "modmenu": ["dev.syncedlyrics.ModMenuEntry"]
+  },
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "cloth-config": ">=21.11.0"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}
