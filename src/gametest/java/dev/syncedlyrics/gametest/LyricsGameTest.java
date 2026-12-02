@@ -139,6 +139,27 @@ public class LyricsGameTest implements FabricClientGameTest {
 			set(Media.class, "sample", new Media.Sample(track, 354000, 61400, System.nanoTime(), true));
 			wait(context, 1400);
 			context.takeScreenshot("lyrics-18-karaoke-scatter");
+
+			context.runOnClient(mc -> {
+				Config.get().layout = Config.Layout.LINES;
+				Config.get().debug = false;
+			});
+			sp.getServer().runCommand("execute as @a at @s run fill ~-8 ~7 ~-8 ~8 ~7 ~8 minecraft:air");
+			sp.getServer().runCommand("execute as @a at @s run fill ~ ~-1 ~2 ~ ~-1 ~120 minecraft:redstone_block");
+			sp.getServer().runCommand("execute as @a at @s run fill ~ ~ ~2 ~ ~ ~120 minecraft:powered_rail");
+			sp.getServer().runCommand("execute as @a at @s run summon minecart ~ ~ ~2");
+			wait(context, 300);
+			sp.getServer().runCommand("ride @p mount @e[type=minecart,limit=1,sort=nearest]");
+			look(context, 0);
+			set(Media.class, "sample", new Media.Sample(track, 354000, 61400, System.nanoTime(), true));
+			wait(context, 1500);
+			sp.getServer().runCommand("execute as @e[type=minecart] run data merge entity @s {Motion:[0.0,0.0,1.5]}");
+			wait(context, 600);
+			context.runOnClient(mc -> System.out.println("[lyrics-test] ride start z " + mc.player.getZ()));
+			context.takeScreenshot("lyrics-19-ride");
+			wait(context, 1500);
+			context.runOnClient(mc -> System.out.println("[lyrics-test] ride later z " + mc.player.getZ() + " riding " + mc.player.isPassenger()));
+			context.takeScreenshot("lyrics-20-ride-later");
 		}
 	}
 

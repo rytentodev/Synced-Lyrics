@@ -5,3 +5,5 @@ helper/bin/
 *.iml
 .idea/
 trace.csv
+*.mp3
+trailer/

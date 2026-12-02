@@ -186,6 +186,7 @@ public final class LyricsRenderer {
 	private static long breakAt = -1;
 	private static double songTime;
 	private static double zoom = 1;
+	private static Vec3 ride;
 
 	private LyricsRenderer() {}
 
@@ -204,6 +205,15 @@ public final class LyricsRenderer {
 			waiting = null;
 			breakAt = -1;
 			lastIndex = -2;
+			ride = null;
+		}
+		if (mc.player.isPassenger()) {
+			Vec3 at = mc.player.getVehicle().getPosition(mc.getDeltaTracker().getGameTimeDeltaPartialTick(true));
+			if (ride != null)
+				shift(at.subtract(ride));
+			ride = at;
+		} else {
+			ride = null;
 		}
 		Media.Sample sample = Media.sample();
 		Media.Track current = sample == null ? null : sample.track();
@@ -358,6 +368,22 @@ public final class LyricsRenderer {
 			} else {
 				p.target++;
 			}
+		}
+	}
+
+	private static void shift(Vec3 d) {
+		if (d.lengthSqr() < 1e-8)
+			return;
+		for (Placed p : placed) {
+			p.anchor = p.anchor.add(d);
+			if (p.from != null)
+				p.from = p.from.add(d);
+			for (Unit u : p.units) {
+				if (u.at != null)
+					u.at = u.at.add(d);
+			}
+			if (p.spots != null)
+				p.spots.replaceAll(s -> new Spot(s.pos().add(d), s.width()));
 		}
 	}
 
